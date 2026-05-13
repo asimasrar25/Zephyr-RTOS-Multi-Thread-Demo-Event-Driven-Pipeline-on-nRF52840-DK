@@ -1,0 +1,37 @@
+# Zephyr build output
+build/
+twister-out*/
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Claude Code
+.claude/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Python (west tool)
+__pycache__/
+*.pyc
+.west/
+
+# Compiled objects
+*.o
+*.a
+*.elf
+*.hex
+*.bin
+*.map
+*.lst

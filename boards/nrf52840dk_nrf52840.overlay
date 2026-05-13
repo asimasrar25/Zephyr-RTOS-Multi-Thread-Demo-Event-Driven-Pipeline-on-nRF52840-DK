@@ -1,0 +1,72 @@
+/*
+ * Device Tree Overlay for nRF52840 DK
+ * ====================================
+ *
+ * WHY AN OVERLAY?
+ * The base .dts file for nrf52840dk_nrf52840 already defines LEDs and
+ * buttons. However, an overlay lets us:
+ *   1. Add application-specific aliases for clarity
+ *   2. Override properties (e.g., change debounce interval)
+ *   3. Add custom nodes without modifying the Zephyr tree
+ *
+ * This overlay is automatically picked up by the build system when:
+ *   - The filename matches the board name, OR
+ *   - It is passed via -DDTC_OVERLAY_FILE=
+ *
+ * DEVICETREE CONCEPT:
+ * The devicetree is a hardware description language borrowed from Linux.
+ * Zephyr compiles .dts + overlays into a single binary blob. At compile
+ * time, C macros (DT_ALIAS, DT_NODELABEL, etc.) resolve into addresses,
+ * IRQ numbers, and pin assignments — zero runtime cost.
+ *
+ * PIN MAPPING (nRF52840 DK):
+ *   LED 0: P0.13  (active low — writing 1 turns LED ON because the
+ *                   GPIO flags include GPIO_ACTIVE_LOW in the base dts)
+ *   LED 1: P0.14
+ *   Button 0: P0.11 (active low, external pull-up on the DK)
+ *   Button 1: P0.12
+ *   UART0: P0.06 (TX), P0.08 (RX) — directly routed to the on-board
+ *          J-Link debugger's virtual COM port.
+ */
+
+/ {
+	/*
+	 * Aliases provide a hardware-independent name that C code references
+	 * via DT_ALIAS(). If you port this project to a different board, you
+	 * only change the overlay — not the C source files.
+	 *
+	 * DT_ALIAS(myled0) resolves to whichever node "myled0" points at,
+	 * which here is &led0 defined in the base board DTS.
+	 */
+	aliases {
+		myled0 = &led0;
+		myled1 = &led1;
+		mybutton0 = &button0;
+		mybutton1 = &button1;
+		myuart = &uart0;
+	};
+};
+
+/*
+ * Override UART0 properties.
+ *
+ * The base DTS sets 115200 baud. We keep that but explicitly state it
+ * here so it's visible in the application overlay — self-documenting
+ * configuration.
+ *
+ * current-speed is consumed by the UART driver at init time via
+ * DT_PROP(node, current_speed).
+ */
+&uart0 {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+/*
+ * Ensure GPIO0 port is enabled. On nRF52840 DK all LEDs and buttons
+ * are on port 0 (P0.xx pins). This is already "okay" in the base DTS
+ * but we state it explicitly for documentation purposes.
+ */
+&gpio0 {
+	status = "okay";
+};
